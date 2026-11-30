@@ -18,7 +18,7 @@ The scripts are split the same way:
 | --- | --- | --- |
 | `setup-machine.zsh` | Admin account | Once per Mac |
 | `setup-user.zsh` | Each account | Once per account |
-| `setup-ssh-and-git.zsh` | Each account | Once per account |
+| `setup-ssh-and-github.zsh` | Each account | Once per account |
 
 # 0. Wipe the Mac (optional)
 
@@ -349,7 +349,7 @@ In Safari > Settings:
 Run the SSH and Git script in each account that uses git:
 
 ```
-zsh setup-ssh-and-git.zsh
+zsh setup-ssh-and-github.zsh
 ```
 
 The script first asks whether to set up separate personal and work GitHub accounts:
