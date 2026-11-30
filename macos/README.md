@@ -352,12 +352,18 @@ Run the SSH and Git script in each account that uses git:
 zsh setup-ssh-and-git.zsh
 ```
 
-It sets up one git identity and SSH key for the account you run it in:
+The script first asks whether to set up separate personal and work GitHub accounts:
 
-- In the **work** account, enter your work name and email.
-- In the **personal** account, enter your personal details.
+- **No:** sets up one git identity and one SSH key (`~/.ssh/id_ed25519`).
+- **Yes:** sets up two identities, each with its own SSH key (`~/.ssh/id_ed25519_personal` and `~/.ssh/id_ed25519_work`):
+	- Personal is the default everywhere.
+	- Work is used for any repo inside the work projects directory (default `~/code/work`), through a conditional `includeIf` in your global git config.
+	- Repos outside that directory can still use the work key by cloning with the `github-work` host alias, like `git clone git@github-work:company/repo.git`.
+	- `ssh-add-personal` and `ssh-add-work` aliases are added to `~/.zshrc`, if you want to load keys by hand.
 
-This keeps your work SSH key out of the personal account's home folder, and vice versa. If the account already has an SSH key, the script keeps it instead of creating a new one.
+Keys stay in the SSH agent for 24 hours. Their passphrases are never saved to the Keychain.
+
+Note: the script replaces `~/.ssh/config`. If a key file already exists, `ssh-keygen` asks before overwriting it.
 
 ## Apps
 
