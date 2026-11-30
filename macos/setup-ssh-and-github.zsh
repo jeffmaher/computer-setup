@@ -203,21 +203,9 @@ Host github.com
 EOF
         echo "Added github.com entry to SSH config"
     fi
-
-    if grep -qE "^Host[[:space:]]+github-work[[:space:]]*$" "$SSH_CONFIG"; then
-        echo "SSH config already has a github-work entry; leaving it unchanged."
-    else
-        cat >> "$SSH_CONFIG" << EOF
-
-Host github-work
-    HostName github.com
-    User git
-    IdentityFile $WORK_SSH_KEY
-    IdentitiesOnly yes
-    AddKeysToAgent 24h
-EOF
-        echo "Added github-work entry to SSH config"
-    fi
+    # No separate host alias is needed for work: inside WORK_GIT_DIR, git's
+    # core.sshCommand (from the work .gitconfig) picks the work key, and this
+    # github.com entry still applies, so the work key is cached for 24h too.
 else
     if grep -q "AddKeysToAgent" "$SSH_CONFIG"; then
         echo "SSH config already has AddKeysToAgent; leaving it unchanged."
@@ -336,9 +324,10 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     echo "2. Restart your terminal or run:"
     echo "   source ~/.zshrc"
     echo ""
-    echo "3. Test your connections:"
+    echo "3. Test your connections (GitHub replies \"Hi <username>!\","
+    echo "   so check each one names the right account):"
     echo "   ssh -T git@github.com"
-    echo "   ssh -T git@github-work"
+    echo "   ssh -T -i $WORK_SSH_KEY git@github.com"
     echo ""
     echo "   (You will be prompted for your passphrase on first use."
     echo "    It will be cached for 24 hours, then required again.)"
@@ -370,7 +359,11 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     echo ""
     echo "Work repos: Clone to $WORK_GIT_DIR"
     echo "  Example: cd $WORK_GIT_DIR && git clone git@github.com:company/work-repo.git"
-    echo "  Or use: git clone git@github-work:company/work-repo.git $WORK_GIT_DIR/work-repo"
+    echo "  Or from anywhere: git clone git@github.com:company/work-repo.git $WORK_GIT_DIR/work-repo"
+    echo ""
+    echo "  IMPORTANT: Keep all work repos inside $WORK_GIT_DIR or its sub-folders."
+    echo "  That's what makes git use your work key and email. A work repo"
+    echo "  cloned anywhere else will use your personal account instead."
 else
     echo "Clone repos anywhere:"
     echo "  Example: git clone git@github.com:username/my-repo.git"
