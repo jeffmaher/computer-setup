@@ -363,7 +363,7 @@ The script first asks whether to set up separate personal and work GitHub accoun
 
 Keys stay in the SSH agent for 24 hours. Their passphrases are never saved to the Keychain.
 
-Note: the script replaces `~/.ssh/config`. If a key file already exists, `ssh-keygen` asks before overwriting it.
+It's safe to run again. Existing SSH keys are kept instead of being replaced. Entries are only added to `~/.ssh/config` if they're not already there, so your existing config stays as it is.
 
 ## Apps
 

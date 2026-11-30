@@ -125,7 +125,11 @@ else
     echo "Creating SSH Key"
 fi
 echo "=========================================="
-ssh-keygen -t ed25519 -C "$PERSONAL_SSH_EMAIL" -f "$PERSONAL_SSH_KEY"
+if [[ -f "$PERSONAL_SSH_KEY" ]]; then
+    echo "An SSH key already exists at $PERSONAL_SSH_KEY; keeping it."
+else
+    ssh-keygen -t ed25519 -C "$PERSONAL_SSH_EMAIL" -f "$PERSONAL_SSH_KEY"
+fi
 
 # Generate work key if needed
 if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
@@ -133,24 +137,43 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     echo "=========================================="
     echo "Creating Work SSH Key"
     echo "=========================================="
-    ssh-keygen -t ed25519 -C "$WORK_SSH_EMAIL" -f "$WORK_SSH_KEY"
+    if [[ -f "$WORK_SSH_KEY" ]]; then
+        echo "An SSH key already exists at $WORK_SSH_KEY; keeping it."
+    else
+        ssh-keygen -t ed25519 -C "$WORK_SSH_EMAIL" -f "$WORK_SSH_KEY"
+    fi
 fi
 
-# Create SSH config
+# Update SSH config
 # Uses AddKeysToAgent with 24h timeout (passphrase held in memory only)
 # No UseKeychain — passphrase is NOT persisted to macOS Keychain
+# Existing entries are kept: each block is appended only if it isn't there yet
+SSH_CONFIG="$HOME/.ssh/config"
 echo ""
 echo "=========================================="
 echo "Setting up SSH config..."
 echo "=========================================="
+touch "$SSH_CONFIG"
 if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
-    cat > "$HOME/.ssh/config" << EOF
+    if grep -qE "^Host[[:space:]]+github\.com[[:space:]]*$" "$SSH_CONFIG"; then
+        echo "SSH config already has a github.com entry; leaving it unchanged."
+    else
+        cat >> "$SSH_CONFIG" << EOF
+
 Host github.com
     HostName github.com
     User git
     IdentityFile $PERSONAL_SSH_KEY
     IdentitiesOnly yes
     AddKeysToAgent 24h
+EOF
+        echo "Added github.com entry to SSH config"
+    fi
+
+    if grep -qE "^Host[[:space:]]+github-work[[:space:]]*$" "$SSH_CONFIG"; then
+        echo "SSH config already has a github-work entry; leaving it unchanged."
+    else
+        cat >> "$SSH_CONFIG" << EOF
 
 Host github-work
     HostName github.com
@@ -159,14 +182,21 @@ Host github-work
     IdentitiesOnly yes
     AddKeysToAgent 24h
 EOF
+        echo "Added github-work entry to SSH config"
+    fi
 else
-    cat > "$HOME/.ssh/config" << EOF
+    if grep -q "AddKeysToAgent" "$SSH_CONFIG"; then
+        echo "SSH config already has AddKeysToAgent; leaving it unchanged."
+    else
+        cat >> "$SSH_CONFIG" << EOF
+
 Host *
     AddKeysToAgent 24h
 EOF
+        echo "SSH config updated"
+    fi
 fi
-chmod 600 "$HOME/.ssh/config"
-echo "SSH config created successfully"
+chmod 600 "$SSH_CONFIG"
 
 # Configure Git globally (personal as default)
 echo ""
