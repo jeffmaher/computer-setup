@@ -357,8 +357,9 @@ The script first asks whether to set up separate personal and work GitHub accoun
 - **No:** sets up one git identity and one SSH key (`~/.ssh/id_ed25519`).
 - **Yes:** sets up two identities, each with its own SSH key (`~/.ssh/id_ed25519_personal` and `~/.ssh/id_ed25519_work`):
 	- Personal is the default everywhere.
-	- Work is used for any repo inside the work projects directory (default `~/code/work`), through a conditional `includeIf` in your global git config.
-	- Repos outside that directory can still use the work key by cloning with the `github-work` host alias, like `git clone git@github-work:company/repo.git`.
+	- Work is used for any repo inside the work projects folder (default `~/code/work`), through a conditional `includeIf` in your global git config. Clone work repos into that folder. The script's closing instructions also show cloning with the `github-work` host alias, like `git clone git@github-work:company/repo.git ~/code/work/repo`.
+	- A personal projects folder (default `~/code/personal`) is created to keep personal repos together. It's just for tidiness: the personal identity applies anywhere outside the work folder. It can't be inside the work folder.
+	- You can type either folder as `~/...`, a full path, or a path relative to your home folder.
 	- `ssh-add-personal` and `ssh-add-work` aliases are added to `~/.zshrc`, if you want to load keys by hand.
 
 Keys stay in the SSH agent for 24 hours. Their passphrases are never saved to the Keychain.

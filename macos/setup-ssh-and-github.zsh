@@ -3,6 +3,8 @@
 # GitHub Multi-Account Setup Script (macOS)
 # Sets up personal and work GitHub accounts
 # Personal is default everywhere, work applies only in WORK_GIT_DIR
+# PERSONAL_GIT_DIR is created for tidiness only; it doesn't change which
+# identity git uses
 #
 # macOS-specific changes from Linux version:
 # - No keychain utility (uses macOS native SSH agent with AddKeysToAgent 24h)
@@ -21,6 +23,23 @@ echo "=========================================="
 echo "Configuration Input"
 echo "=========================================="
 echo ""
+
+# Turn a typed folder path into an absolute path.
+# "~" and "~/..." are expanded to the home folder (read doesn't do this),
+# a relative path is treated as relative to the home folder, and any
+# trailing slash is removed.
+expand_path() {
+    local p="$1"
+    case "$p" in
+        "~")   p="$HOME" ;;
+        "~/"*) p="$HOME/${p#\~/}" ;;
+    esac
+    [[ "$p" != /* ]] && p="$HOME/$p"
+    while [[ "$p" == */ && "$p" != "/" ]]; do
+        p="${p%/}"
+    done
+    print -r -- "$p"
+}
 
 # Ask if they want to set up multiple accounts
 read "SETUP_WORK?Do you want to set up separate personal and work accounts? (y/n): "
@@ -48,9 +67,23 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     read "WORK_SSH_EMAIL?[Work] Your SSH email address: "
 
     echo ""
-    # Prompt for work directory
+    # Prompt for project directories (press Return to keep the default)
+    echo "Project Folders (press Return to keep the default):"
+    echo "--------------------------------"
     read "WORK_GIT_DIR_INPUT?Work projects directory (default: ~/code/work): "
-    WORK_GIT_DIR="${WORK_GIT_DIR_INPUT:-$HOME/code/work}"
+    WORK_GIT_DIR="$(expand_path "${WORK_GIT_DIR_INPUT:-~/code/work}")"
+
+    # The personal folder must not be inside the work folder, or repos in it
+    # would use the work identity
+    while true; do
+        read "PERSONAL_GIT_DIR_INPUT?Personal projects directory (default: ~/code/personal): "
+        PERSONAL_GIT_DIR="$(expand_path "${PERSONAL_GIT_DIR_INPUT:-~/code/personal}")"
+        if [[ "$PERSONAL_GIT_DIR" == "$WORK_GIT_DIR" || "$PERSONAL_GIT_DIR" == "$WORK_GIT_DIR"/* ]]; then
+            echo "The personal folder can't be inside the work folder ($WORK_GIT_DIR). Please choose another."
+        else
+            break
+        fi
+    done
 else
     # Single account prompts
     echo ""
@@ -87,6 +120,7 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     echo "  SSH Email: $WORK_SSH_EMAIL"
     echo ""
     echo "Work Directory: $WORK_GIT_DIR"
+    echo "Personal Directory: $PERSONAL_GIT_DIR"
 else
     echo "Account:"
     echo "  Name: $PERSONAL_NAME"
@@ -212,13 +246,15 @@ echo "Global Git config set"
 
 # Set up work directory and config if needed
 if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
-    # Create work projects directory
+    # Create project directories
     echo ""
     echo "=========================================="
-    echo "Creating work directory..."
+    echo "Creating project directories..."
     echo "=========================================="
     mkdir -p "$WORK_GIT_DIR"
     echo "Created $WORK_GIT_DIR"
+    mkdir -p "$PERSONAL_GIT_DIR"
+    echo "Created $PERSONAL_GIT_DIR"
 
     # Add conditional include
     echo ""
@@ -327,8 +363,10 @@ echo "=========================================="
 echo ""
 
 if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
-    echo "Personal repos: Clone anywhere outside $WORK_GIT_DIR"
-    echo "  Example: git clone git@github.com:username/my-repo.git"
+    echo "Personal repos: Clone to $PERSONAL_GIT_DIR"
+    echo "  Example: cd $PERSONAL_GIT_DIR && git clone git@github.com:username/my-repo.git"
+    echo "  (The personal identity applies anywhere outside $WORK_GIT_DIR,"
+    echo "   so this folder is just for keeping things tidy.)"
     echo ""
     echo "Work repos: Clone to $WORK_GIT_DIR"
     echo "  Example: cd $WORK_GIT_DIR && git clone git@github.com:company/work-repo.git"
