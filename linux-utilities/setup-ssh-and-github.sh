@@ -196,7 +196,6 @@ else
 Host github.com
     HostName github.com
     User git
-    IdentityFile $PERSONAL_SSH_KEY
     IdentitiesOnly yes
 EOF
     else
@@ -209,6 +208,24 @@ Host github.com
 EOF
     fi
     echo "Added github.com entry to SSH config"
+fi
+
+# In multi-account mode the github.com entry must NOT name a key (no
+# IdentityFile). Git picks the key with core.sshCommand: personal globally,
+# work inside WORK_GIT_DIR. If this entry also named a key, SSH would allow it
+# for every repo, and once both keys are loaded in the agent it offers them in
+# the order they were added, so work repos could sign in to GitHub as the
+# personal account. Older versions of this script added that line; remove it.
+if [[ "$SETUP_WORK_ACCOUNT" == true ]] && awk '
+    tolower($1) == "host" || tolower($1) == "match" { in_gh = (tolower($1) == "host" && NF == 2 && $2 == "github.com") }
+    in_gh && tolower($1) == "identityfile" { found = 1 }
+    END { exit !found }' "$SSH_CONFIG"; then
+    cp "$SSH_CONFIG" "$SSH_CONFIG.bak"
+    awk '
+        tolower($1) == "host" || tolower($1) == "match" { in_gh = (tolower($1) == "host" && NF == 2 && $2 == "github.com") }
+        !(in_gh && tolower($1) == "identityfile")' "$SSH_CONFIG.bak" > "$SSH_CONFIG"
+    echo "Removed IdentityFile from the github.com entry, so git picks the"
+    echo "key per folder (backup saved to $SSH_CONFIG.bak)"
 fi
 chmod 600 "$SSH_CONFIG"
 
@@ -325,8 +342,10 @@ if [[ "$SETUP_WORK_ACCOUNT" == true ]]; then
     echo ""
     echo "3. Test your connections (GitHub replies \"Hi <username>!\","
     echo "   so check each one names the right account):"
-    echo "   ssh -T git@github.com"
+    echo "   ssh -T -i $PERSONAL_SSH_KEY git@github.com"
     echo "   ssh -T -i $WORK_SSH_KEY git@github.com"
+    echo "   (Include -i: without it, ssh -T git@github.com won't pick a key."
+    echo "    Git always passes the right key for the folder you're in.)"
     echo ""
     echo "4. When ready to use Git, run one or both:"
     echo "   ssh-add-personal  (for personal repos)"
