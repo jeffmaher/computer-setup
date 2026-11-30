@@ -313,7 +313,7 @@ Windows auto-installs most drivers, but you may need:
 2. Run:
 
 ```bash
-bash ./ubuntu-linux/setup-ssh-and-git.sh
+bash ./linux-utilities/setup-ssh-and-github.sh
 ```
 
 ### 5. Install Docker Desktop
