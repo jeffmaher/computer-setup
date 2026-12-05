@@ -371,7 +371,7 @@ macOS's built-in tiling doesn't work well when Spaces span all displays, there's
 1. **Install Rectangle** from https://rectangleapp.com. Open it and give it Accessibility access when asked.
 	- When Rectangle asks to turn off macOS's own tiling, let it. Otherwise the two fight over windows.
 	- In Rectangle's settings, turn on Launch on login.
-1. **Set Rectangle's shortcuts** in its settings. Press Caps Lock with the key to record each one. Clear any of Rectangle's default shortcuts you don't want.
+1. **Set Rectangle's shortcuts** in its settings. Press Caps Lock with the key to record each one.
 	- Left Half: Hyper + Y
 	- Right Half: Hyper + O
 	- Top Half: Hyper + H
@@ -381,8 +381,10 @@ macOS's built-in tiling doesn't work well when Spaces span all displays, there's
 	- Bottom Left: Hyper + J
 	- Bottom Right: Hyper + K
 	- Maximize (fill the screen): Hyper + M
+	- Win Arrow Keys modifier (Rectangle Pro only): Hyper. Hyper + arrow keys then work like Windows' Windows key + arrow shortcuts.
+1. **Clear every other shortcut** in Rectangle's settings, by clicking the clear (✕) button in its shortcut box. Rectangle sets many shortcuts by default, and any you don't use can take over a key combination another app relies on. Only the shortcuts above should be left.
 
-[Rectangle Pro](https://rectangleapp.com/pro) and [Superkey](https://superkey.app), by the same developer, [Ryan Hanson](https://ryanhanson.dev), are paid versions with more features. They work the same way, if you'd like to support the developer.
+[Rectangle Pro](https://rectangleapp.com/pro) and [Superkey](https://superkey.app), by the same developer, [Ryan Hanson](https://ryanhanson.dev), are paid versions with more features. They work the same way. To support the developer, you can buy them, or [sponsor him on GitHub](https://github.com/sponsors/rxhanson) or donate through [rectangleapp.com](https://rectangleapp.com).
 
 If the shortcuts stop working, especially after a macOS update, check that Hyperkey and Rectangle are still on in System Settings > Privacy & Security > Accessibility.
 
