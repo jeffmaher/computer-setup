@@ -163,6 +163,7 @@ If a setting can't be applied, the script says so and lists it at the end with w
 - Show Widgets: (unselect both "On Desktop" and "In Stage Manager")
 - Prefer tabs when opening documents: Always
 - Group windows by application: On
+- Displays have separate Spaces: Off (each Space covers every display, so switching Spaces switches all displays together; log out and back in to apply)
 - Hot Corners > Bottom Right: Off (disables Quick Note)
 
 #### Screensaver
@@ -195,19 +196,6 @@ If a setting can't be applied, the script says so and lists it at the end with w
 #### Spotlight
 
 - Show related content: Off
-
-#### Keyboard
-
-Window tiling shortcuts, for the items in Window > Move & Resize. Apps pick these up when they're next opened, so log out and back in to apply them everywhere.
-
-- Left: Control + Option + Command + Left Arrow
-- Right: Control + Option + Command + Right Arrow
-- Top: Control + Option + Command + Up Arrow
-- Bottom: Control + Option + Command + Down Arrow
-- Top Left: Control + Option + Command + U
-- Top Right: Control + Option + Command + I
-- Bottom Left: Control + Option + Command + J
-- Bottom Right: Control + Option + Command + K
 
 #### Mouse
 
@@ -372,6 +360,31 @@ It's safe to run again. Existing SSH keys are kept instead of being replaced. En
 Install the apps each account needs: web browsers, password manager, storage apps, and device controllers (like for keyboards, cameras, etc.).
 
 Installing into `/Applications` asks for the admin account's name and password. To keep an app to just one account, install it into `~/Applications` instead.
+
+## Window tiling
+
+macOS's built-in tiling doesn't work well when Spaces span all displays, there's tiling jitter with many apps, and its shortcuts clash with other apps. Rectangle is more reliable for tiling, and HyperKey allows you to use the Caps Lock key as a modifier key so that non-conflicting, but ergonomic, keyboard shortcuts can be used for tiling.
+
+1. **Install Hyperkey** from https://hyperkey.app. Open it, give it Accessibility access when asked, then in its settings:
+	- Remap Caps Lock to the Hyper key
+	- Launch on login: On
+1. **Install Rectangle** from https://rectangleapp.com. Open it and give it Accessibility access when asked.
+	- When Rectangle asks to turn off macOS's own tiling, let it. Otherwise the two fight over windows.
+	- In Rectangle's settings, turn on Launch on login.
+1. **Set Rectangle's shortcuts** in its settings. Press Caps Lock with the key to record each one. Clear any of Rectangle's default shortcuts you don't want.
+	- Left Half: Hyper + Y
+	- Right Half: Hyper + O
+	- Top Half: Hyper + H
+	- Bottom Half: Hyper + N
+	- Top Left: Hyper + U
+	- Top Right: Hyper + I
+	- Bottom Left: Hyper + J
+	- Bottom Right: Hyper + K
+	- Maximize (fill the screen): Hyper + M
+
+[Rectangle Pro](https://rectangleapp.com/pro) and [Superkey](https://superkey.app), by the same developer, [Ryan Hanson](https://ryanhanson.dev), are paid versions with more features. They work the same way, if you'd like to support the developer.
+
+If the shortcuts stop working, especially after a macOS update, check that Hyperkey and Rectangle are still on in System Settings > Privacy & Security > Accessibility.
 
 # Day-to-day use
 

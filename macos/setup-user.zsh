@@ -45,6 +45,7 @@ echo "    - Hide suggested and recent apps in Dock"
 echo "    - Disable widgets on Desktop and Stage Manager"
 echo "    - Prefer tabs when opening documents"
 echo "    - Group windows by application in Mission Control"
+echo "    - Spaces span all displays (Displays have separate Spaces: Off)"
 echo "    - Disable Quick Note hot corner (bottom-right)"
 echo ""
 echo "  Screensaver"
@@ -69,10 +70,6 @@ echo "    - Search the current folder by default"
 echo ""
 echo "  Spotlight"
 echo "    - Disable suggestions and related content"
-echo ""
-echo "  Keyboard"
-echo "    - Window tiling shortcuts: halves on Control-Option-Command-arrows,"
-echo "      quarters on Control-Option-Command-U/I/J/K"
 echo ""
 echo "  Mouse"
 echo "    - Disable natural scrolling"
@@ -195,6 +192,11 @@ result "Prefer tabs when opening documents: Always" "Desktop & Dock > Windows"
 w com.apple.dock expose-group-apps -bool true
 result "Group windows by application: On" "Desktop & Dock > Mission Control"
 
+# Off makes each Space cover every display, so switching Spaces switches all
+# displays together. Takes effect after logging out and back in.
+w com.apple.spaces spans-displays -bool true
+result "Displays have separate Spaces: Off (log out to apply)" "Desktop & Dock > Mission Control"
+
 w com.apple.dock wvous-br-corner -int 0
 result "Bottom-right hot corner (Quick Note): Off" "Desktop & Dock > Hot Corners"
 
@@ -279,31 +281,6 @@ echo "Spotlight:"
 w com.apple.Spotlight showedFTE -bool true
 w com.apple.lookup.shared LookupSuggestionsDisabled -bool true
 result "Spotlight suggestions and related content: Off" "Spotlight"
-
-echo ""
-
-# ==========================================================================
-# Keyboard: window tiling shortcuts
-# ==========================================================================
-# Custom shortcuts for the Window > Move & Resize menu items. \033 separates
-# the menu path, so these only apply to those exact menu items.
-# Modifiers: ^ Control, ~ Option, @ Command.
-# Arrow keys: \UF700 up, \UF701 down, \UF702 left, \UF703 right.
-# Apps pick these up when they're next opened; log out to apply everywhere.
-echo "Keyboard:"
-
-TILE='\033Window\033Move & Resize\033'
-
-w -g NSUserKeyEquivalents -dict-add \
-    "${TILE}Left" '^~@\UF702' \
-    "${TILE}Right" '^~@\UF703' \
-    "${TILE}Top" '^~@\UF700' \
-    "${TILE}Bottom" '^~@\UF701' \
-    "${TILE}Top Left" '^~@u' \
-    "${TILE}Top Right" '^~@i' \
-    "${TILE}Bottom Left" '^~@j' \
-    "${TILE}Bottom Right" '^~@k'
-result "Window tiling shortcuts: Control-Option-Command-arrows (halves), -U/I/J/K (quarters)" "Keyboard > Keyboard Shortcuts > App Shortcuts"
 
 echo ""
 
