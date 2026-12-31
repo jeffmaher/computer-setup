@@ -286,6 +286,8 @@ Turning Siri on involves confirmation and setup prompts, so it's done by hand.
 
 Add this account's fingerprints (see the plan from step 4).
 
+Under "Use Touch ID for", turn off the autofill passwords option. This only affects Apple's own autofill (Passwords app); 1Password's Touch ID unlock is a separate setting inside 1Password.
+
 #### Login Items & Extensions
 
 Review System Settings > General > Login Items & Extensions and turn off anything you don't need.
